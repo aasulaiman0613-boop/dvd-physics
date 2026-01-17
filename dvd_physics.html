@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DVD Physics</title>
+  <style>
+    html,body{height:100%;margin:0;background:#000;overflow:hidden}
+    canvas{display:block}
+  </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+addEventListener("resize",resize);resize();
+
+let x=200,y=150,vx=280,vy=200,angle=0,omega=1;
+const w=180,h=90;
+
+function step(dt){
+  x+=vx*dt;y+=vy*dt;angle+=omega*dt;
+  if(x-w/2<0){x=w/2;vx*=-1}
+  if(x+w/2>canvas.width){x=canvas.width-w/2;vx*=-1}
+  if(y-h/2<0){y=h/2;vy*=-1}
+  if(y+h/2>canvas.height){y=canvas.height-h/2;vy*=-1}
+}
+
+let last=performance.now();
+function loop(t){
+  const dt=(t-last)/1000;last=t;
+  ctx.fillStyle="black";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  step(dt);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.strokeStyle="white";
+  ctx.lineWidth=3;
+  ctx.strokeRect(-w/2,-h/2,w,h);
+  ctx.fillStyle="white";
+  ctx.font="bold 42px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText("DVD",0,0);
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
